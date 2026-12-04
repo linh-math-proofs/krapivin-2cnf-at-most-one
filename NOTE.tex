@@ -1,5 +1,5 @@
-\documentclass[11pt,reqno]{amsart}
-\usepackage[margin=1in]{geometry}
+\documentclass[reqno]{amsart}
+\usepackage[margin=0.9in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amssymb,mathtools,microtype}
@@ -7,14 +7,21 @@
 \usepackage{enumitem}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt}
 \hypersetup{
   pdftitle={Every 2-CNF Encoding of AtMostOne Has at Least 2n + 4 sqrt(n) - o(sqrt(n)) Clauses},
   pdfauthor={Linh V. H. Le}
 }
 
 \newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
 
 \newcommand{\amo}{\mathsf{AtMostOne}}
+\newcommand{\maj}{\operatorname{maj}}
 \newcommand{\ol}[1]{\overline{#1}}
 
 \title[2-CNF Lower Bound for AtMostOne]{Every 2-CNF Encoding of $\amo$ Has at Least $2n + 4\sqrt{n} - o(\sqrt{n})$ Clauses}
@@ -26,19 +33,152 @@
 \begin{document}
 
 \begin{abstract}
-In SAT 2026 (\texttt{arXiv:2603.28954}), Krapivin, Przybocki, and Subercaseaux conjectured that every 2-CNF encoding of the $\amo(x_1,\dots,x_n)$ constraint uses at least $2n + 4\sqrt{n} - o(\sqrt{n})$ clauses, matching Chen's product encoding and settling the separation question raised by Ku\v{c}era, Savick\'y, and Vorel (2019). We prove this conjecture in full: for every $\varepsilon > 0$ there is $C_\varepsilon$ such that every 2-CNF encoding of $\amo$ on $n$ inputs has at least $2n + (4-\varepsilon)\sqrt{n} - C_\varepsilon$ clauses (and in fact at least $2n + 4\sqrt{n} - \ln n - O(1)$).
+In SAT 2026 (\texttt{arXiv:2603.28954}), Krapivin, Przybocki, and Subercaseaux conjectured that every 2-CNF encoding of the $\amo(x_1,\dots,x_n)$ constraint uses at least $2n + 4\sqrt{n} - o(\sqrt{n})$ clauses, matching Chen's product encoding and settling the separation question raised by Ku\v{c}era, Savick\'y, and Vorel (2019). We give a self-contained proof of this conjecture: for every $\varepsilon \in (0,1]$ and every $n \ge 0$, every 2-CNF encoding of $\amo$ on $n$ inputs has at least $2n + (4-\varepsilon)\sqrt{n} - C_\varepsilon$ clauses, and in fact at least $2n + 4\sqrt{n} - \ln n - 51$ clauses for all $n \ge 1$.
 \end{abstract}
 
 \maketitle
 
-A \emph{2-CNF encoding} of $\amo(x_1,\dots,x_n)$ is a propositional formula $\varphi(\vec{x},\vec{y})$ whose clauses each have at most two literals, over input variables $\vec{x}=(x_1,\dots,x_n)$ and any finite set of auxiliary variables $\vec{y}$, such that an input assignment $\tau : \{x_1,\dots,x_n\} \to \{0,1\}$ extends to a satisfying assignment of $\varphi$ if and only if at most one $x_i$ is true. Let $c(n)$ denote the minimum number of clauses of a 2-CNF encoding of $\amo$ on $n$ inputs. For an auxiliary literal $a \in \mathrm{lit}(\vec{y})$, let $I(a) := \{i \in [n] : \varphi \land x_i \models a\}$ be the set of inputs that \emph{force} $a$. For $i \in [n]$, let $Q_{\varphi,i}$ be the clauses containing $\ol{x_i}$, and put $\psi := \varphi \setminus \bigcup_{i=1}^n Q_{\varphi,i}$. In a minimum-size encoding, input variables occur only negatively~\cite{KSV19} (direct by majority closure below); we say $\varphi$ is in \emph{regular form} if every $Q_{\varphi,i}$ consists of exactly two clauses $\{\ol{x_i} \lor \ell_{i,1},\, \ol{x_i} \lor \ell_{i,2}\}$ with auxiliary literals $\ell_{i,1}, \ell_{i,2}$ (writing $L_{\varphi,i} := \{\ell_{i,1}, \ell_{i,2}\}$).
+\section{Introduction and notation}
+
+Let $V$ be a finite set of propositional variables and $S \subseteq V$ be the subset of \emph{input variables}; variables in $V \setminus S$ are \emph{auxiliary}. A \emph{literal} is $v$ or $\ol{v}$ ($v \in V$), and $\ol{\ell}$ denotes the complement of $\ell$. A \emph{clause} is a set of literals, and a \emph{2-CNF formula} is a finite set $\varphi$ of clauses each of size at most~$2$ (unit clauses, the empty clause, and tautological clauses $\{v,\ol{v}\}$ are permitted); its \emph{size} is $|\varphi|$. An assignment $\alpha : V \to \{0,1\}$ satisfies a clause $C$ if it makes at least one literal in $C$ true, and satisfies $\varphi$ (written $\alpha \models \varphi$) if it satisfies every clause of $\varphi$.
+
+A 2-CNF formula $\varphi$ \emph{encodes $\amo$ on $S$} if for every input assignment $\tau : S \to \{0,1\}$,
+\[
+|\tau^{-1}(1)| \le 1 \iff \text{there exists } \alpha : V \to \{0,1\} \text{ extending } \tau \text{ with } \alpha \models \varphi.
+\]
+Let $c(k)$ denote the minimum of $|\varphi|$ over all $(V,S,\varphi)$ with $|S|=k$ and $\varphi$ a 2-CNF encoding of $\amo$ on~$S$. (Since variables not appearing in $\varphi$ play no role and the pairwise encoding exists, $c(k)$ is well-defined and agrees with the minimum over $S=\{x_1,\dots,x_k\}$.)
+
+For $i \in S$, let $e_i : S \to \{0,1\}$ be the input assignment with only $x_i$ true, and let $0 : S \to \{0,1\}$ be the all-false assignment. For a formula $\varphi$, define
+\[
+M_i := \{\alpha \models \varphi : \alpha|_S = e_i\}, \qquad M_0 := \{\alpha \models \varphi : \alpha|_S = 0\}.
+\]
+When $\varphi$ encodes $\amo$ on $S$, each $M_i$ and $M_0$ is non-empty, and no $\alpha \models \varphi$ sets two inputs true. For an auxiliary literal $a$ (a literal of a variable in $V \setminus S$), define the set of inputs that \emph{force}~$a$ and the set of negative occurrences of~$a$:
+\[
+I(a) := \{i \in S : \text{every } \alpha \in M_i \text{ makes } a \text{ true}\}, \qquad N_a := \{C \in \varphi : \ol{a} \in C\}.
+\]
+For $i \in S$, set $K_i := \{C \in \varphi : \ol{x_i} \in C\}$.
 
 \begin{theorem}\label{thm:main}
-For every $\varepsilon > 0$ there exists $C_\varepsilon > 0$ such that every 2-CNF encoding of $\amo$ on $n$ inputs has at least $2n + (4-\varepsilon)\sqrt{n} - C_\varepsilon$ clauses. In particular, $c(n) \ge 2n + 4\sqrt{n} - o(\sqrt{n})$.
+For every $\varepsilon \in (0,1]$ and every integer $n \ge 0$, letting $K_\varepsilon := \max(18, \lceil 4/\varepsilon^2 \rceil)$ and $C_\varepsilon := 2K_\varepsilon + 4\sqrt{K_\varepsilon}$,
+\[
+c(n) \ge 2n + (4-\varepsilon)\sqrt{n} - C_\varepsilon.
+\]
+In particular, for every $\varepsilon > 0$ there exists $N$ such that every 2-CNF encoding of $\amo$ on $n \ge N$ inputs has at least $2n + (4-\varepsilon)\sqrt{n}$ clauses.
 \end{theorem}
 
+The entire argument uses only one structural property of 2-CNF formulas: closure of their satisfying assignments under coordinatewise majority (Lemma~\ref{lem:maj}). Combined with Chen's product encoding~\cite{Chen10} of size $2n + 4\sqrt{n} + O(n^{1/4})$, Theorem~\ref{thm:main} gives $\lim_{n \to \infty}(c(n) - 2n)/\sqrt{n} = 4$. Combined with Theorem~1 of~\cite{KPS26} (a 3-CNF propagation-complete encoding of size $2n + 2\sqrt{2n} + O(n^{1/3})$), this settles the separation question of Ku\v{c}era, Savick\'y, and Vorel~\cite{KSV19}: optimal propagation-complete encodings of $\amo$ are strictly smaller than any 2-CNF encoding for large~$n$.
+
+\section{Structural reductions}
+
+For assignments $\alpha_1,\alpha_2,\alpha_3 : V \to \{0,1\}$, let $\maj(\alpha_1,\alpha_2,\alpha_3)$ assign each variable the value taken by at least two of $\alpha_1,\alpha_2,\alpha_3$. Thus a literal is true under $\maj(\alpha_1,\alpha_2,\alpha_3)$ if and only if it is true under at least two of $\alpha_1,\alpha_2,\alpha_3$.
+
+\begin{lemma}[Majority closure]\label{lem:maj}
+If a clause $C$ has at most two literals and $\alpha_1,\alpha_2,\alpha_3$ each satisfy~$C$, then $\maj(\alpha_1,\alpha_2,\alpha_3)$ satisfies~$C$. Consequently, the set of satisfying assignments of any 2-CNF formula is closed under $\maj$.
+\end{lemma}
+
 \begin{proof}
-The single structural tool is that the satisfying assignments of any 2-CNF formula are closed under coordinatewise majority (by pigeonhole on clauses of width $\le 2$). The key counting step in regular form is illustrated below:
+Since $\alpha_1$ satisfies $C$, we have $C \ne \emptyset$. Each of the three assignments makes a literal of~$C$ true, and $|C| \le 2$, so by the pigeonhole principle some literal of~$C$ is true under at least two of them, hence under their majority.
+\end{proof}
+
+\begin{lemma}[Deleting positive input literals]\label{lem:pos}
+Let $\varphi$ be a 2-CNF encoding of $\amo$ on $S$ with $|S| \ge 2$, and let $\varphi^-$ be the set of clauses of $\varphi$ containing no positive input literal $x_k$ ($k \in S$). Then $\varphi^-$ encodes $\amo$ on~$S$.
+\end{lemma}
+
+\begin{proof}
+Every assignment satisfying $\varphi$ satisfies $\varphi^- \subseteq \varphi$, so every input assignment with at most one true input extends to a model of $\varphi^-$. Conversely, suppose $\alpha \models \varphi^-$ has two true inputs $x_i,x_j$ ($i \ne j$). Let $\alpha'$ be obtained from $\alpha$ by setting all inputs other than $x_i,x_j$ to~$0$; since inputs occur only negatively in $\varphi^-$, we still have $\alpha' \models \varphi^-$. Choose $\beta_i \in M_i$ and $\beta_j \in M_j$ for $\varphi$, and set $\mu := \maj(\alpha',\beta_i,\beta_j)$. On $S$, $\mu$ makes $x_i$ true (via $\alpha',\beta_i$), makes $x_j$ true (via $\alpha',\beta_j$), and makes every other input false (via all three).
+
+We claim $\mu \models \varphi$. Every clause of $\varphi^-$ is satisfied by $\alpha',\beta_i,\beta_j$, hence by $\mu$ (Lemma~\ref{lem:maj}). Any clause $C \in \varphi \setminus \varphi^-$ contains some $x_k$ ($k \in S$). If $k \in \{i,j\}$, then $\mu$ satisfies $C$ via $x_k$. Otherwise $x_k$ is false under both $\beta_i$ and $\beta_j$; since $|C| \le 2$ and both satisfy $C$, we have $C = \{x_k,\ell\}$ for some literal $\ell$ that is true under both $\beta_i$ and $\beta_j$, hence under $\mu$. Thus $\mu \models \varphi$ with two true inputs, contradicting that $\varphi$ encodes $\amo$ on~$S$.
+\end{proof}
+
+\begin{corollary}\label{cor:min}
+Let $\varphi$ be a minimum-size 2-CNF encoding of $\amo$ on $S$ with $|S| \ge 2$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item no clause of $\varphi$ contains a positive input literal;
+\item \textup{(monotonicity)} if $\alpha \models \varphi$ and $\alpha'$ is obtained from $\alpha$ by changing some inputs from~$1$ to~$0$, then $\alpha' \models \varphi$;
+\item no clause of $\varphi$ contains a complementary pair $\{v,\ol{v}\}$, and $\emptyset \notin \varphi$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part~(i) follows from Lemma~\ref{lem:pos} by minimality, and (ii) is immediate from~(i). For~(iii), removing $\{v,\ol{v}\}$ yields a smaller encoding, while $\emptyset \in \varphi$ makes $\varphi$ unsatisfiable.
+\end{proof}
+
+\begin{lemma}[Forcing-set reduction $R(a)$]\label{lem:red}
+Let $\varphi$ be a 2-CNF encoding of $\amo$ on $S$ with no positive input literal, let $a$ be an auxiliary literal with $I(a) \ne S$, and set
+\[
+D := \{C \in \varphi : \ol{a} \in C, \text{ or } \ol{x_i} \in C \text{ for some } i \in I(a)\}, \qquad \varphi_a := \{C \setminus \{a\} : C \in \varphi \setminus D\}.
+\]
+Then $\varphi_a$ is a 2-CNF encoding of $\amo$ on $S' := S \setminus I(a)$ with $|\varphi_a| \le |\varphi| - |D|$, so $c(|S| - |I(a)|) \le |\varphi| - |D|$. Moreover, $N_a \cap K_t = \emptyset$ for every $t \in I(a)$.
+\end{lemma}
+
+\begin{proof}
+The map $C \mapsto C \setminus \{a\}$ surjects $\varphi \setminus D$ onto $\varphi_a$, giving $|\varphi_a| \le |\varphi| - |D|$. The variable of~$a$ and the inputs $x_i$ ($i \in I(a)$) do not appear in $\varphi_a$: every clause containing $\ol{a}$ or $\ol{x_i}$ ($i \in I(a)$) lies in~$D$, $a$ is erased from $\varphi \setminus D$, and no positive input literal occurs in $\varphi$.
+
+To verify that $\varphi_a$ encodes $\amo$ on $S'$, first let $\tau' : S' \to \{0,1\}$ have at most one true input. Pick $j \in S'$ with $\tau'(j)=1$ if one exists, and any $j \in S'$ otherwise (possible since $I(a) \ne S$). Because $j \notin I(a)$, there is $\alpha \in M_j$ making $a$ false. If $\tau' = 0$, flip $x_j$ to~$0$ in $\alpha$; since inputs occur only negatively, we still have $\alpha \models \varphi$. Now $\alpha \models \varphi$, $\alpha|_{S'} = \tau'$, and $a$ is false under $\alpha$, so every $C \in \varphi \setminus D$ is satisfied by a literal other than~$a$, giving $\alpha \models \varphi_a$.
+
+Conversely, suppose $\alpha' \models \varphi_a$ sets two inputs in $S'$ true. Modify $\alpha'$ to $\alpha$ by setting $x_i := 0$ for all $i \in I(a)$ and giving the variable of~$a$ the value that makes $a$ false. None of these variables occurs in $\varphi_a$, so $\alpha \models \varphi_a$. Every clause in $D$ contains $\ol{a}$ or some $\ol{x_i}$ ($i \in I(a)$) and is therefore satisfied by $\alpha$, while every $C \in \varphi \setminus D$ contains $C \setminus \{a\} \in \varphi_a$, which $\alpha$ satisfies. Thus $\alpha \models \varphi$ has two true inputs, a contradiction.
+
+Finally, if a clause contains both $\ol{x_t}$ and $\ol{a}$ for some $t \in I(a)$, then any $\alpha \in M_t$ makes $x_t$ true and hence $a$ false, contradicting $t \in I(a)$. Thus $N_a \cap K_t = \emptyset$.
+\end{proof}
+
+\begin{lemma}[At least two negative occurrences]\label{lem:neg}
+Let $\varphi$ be a minimum-size 2-CNF encoding of $\amo$ on $S$ with $|S| \ge 2$, and let $a$ be an auxiliary literal occurring in at least one clause of $\varphi$. Then $|N_a| \ge 2$. In particular, $|N_a| \ge 2$ whenever $I(a) \ne \emptyset$.
+\end{lemma}
+
+\begin{proof}
+By Corollary~\ref{cor:min}, no clause contains $\{a,\ol{a}\}$ or a positive input literal.
+
+\emph{Case $N_a = \emptyset$.} Put $\varphi^\circ := \{C \in \varphi : a \notin C\}$; then $|\varphi^\circ| < |\varphi|$ because $a$ occurs in $\varphi$, and the variable of~$a$ does not occur in $\varphi^\circ$. Any model of $\varphi$ satisfies $\varphi^\circ$, and any model of $\varphi^\circ$ extends (after flipping the variable of~$a$ to make $a$ true) to a model of $\varphi$ agreeing on~$S$. Thus $\varphi^\circ$ is a smaller encoding, contradicting minimality.
+
+\emph{Case $N_a = \{C_0\}$.} Then either $C_0 = \{\ol{a}\}$ or $C_0 = \{\ol{a},\ell\}$ for a literal $\ell$ of a different variable. For $C \in \varphi \setminus \{C_0\}$, define $C^* := C$ if $a \notin C$, and otherwise obtain $C^*$ from $C$ by replacing $a$ with $\ell$ (or simply deleting $a$ if $C_0 = \{\ol{a}\}$). Let $\varphi^\circ := \{C^* : C \in \varphi \setminus \{C_0\}\}$. Then $\varphi^\circ$ is a 2-CNF with $|\varphi^\circ| \le |\varphi| - 1$ in which the variable of~$a$ does not occur. If $\alpha \models \varphi$ and $a \in C$: when $a$ is true under $\alpha$, $C_0$ forces $C_0 \ne \{\ol{a}\}$ and makes $\ell$ true, so $\alpha \models C^*$; when $a$ is false, $\alpha$ satisfies $C \setminus \{a\} \subseteq C^*$. Hence $\alpha \models \varphi^\circ$. Conversely, if $\alpha \models \varphi^\circ$, modify $\alpha$ at the variable of~$a$ alone so that $a$ takes the truth value of $\ell$ under $\alpha$ (false if $C_0 = \{\ol{a}\}$). Then $C_0$ holds, and every $C \ni a$ holds because $C^*$ holds, so the modified assignment satisfies $\varphi$ and agrees with $\alpha$ on~$S$. Thus $\varphi^\circ$ is a smaller encoding, a contradiction.
+
+For the final assertion, if $a$ occurs in no clause of $\varphi$, then flipping the variable of~$a$ to make $a$ false preserves satisfaction of $\varphi$ (since only $\ol{a}$ can occur), so $I(a) = \emptyset$.
+\end{proof}
+
+We say that a 2-CNF encoding $\varphi$ (with no positive input literal) is \emph{regular} if for every $i \in S$, $K_i$ consists of exactly two clauses $\{\ol{x_i},p_i\}$ and $\{\ol{x_i},q_i\}$ with distinct auxiliary literals $p_i, q_i$.
+
+\begin{lemma}[Regular-form trichotomy]\label{lem:reg}
+Let $\varphi$ be a minimum-size 2-CNF encoding of $\amo$ on $S$ with $k = |S| \ge 4$. Then at least one of the following holds:
+\begin{enumerate}[label=\textup{(\Alph*)},leftmargin=*]
+\item $c(k) \ge c(k-1) + 3$;
+\item $c(k) \ge c(k-2) + 5$;
+\item[\textup{(R)}] $\varphi$ is regular.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Corollary~\ref{cor:min}, each $x_i$ appears only negatively and only in the clauses of $K_i$. Observe first:
+\begin{equation}\label{eq:star}
+\text{For all } l \ne i \text{ in } S \text{ and } \alpha \in M_l,\text{ some } C \in K_i \text{ has } C \setminus \{\ol{x_i}\} \text{ false under } \alpha.
+\end{equation}
+Otherwise setting $x_i := 1$ in $\alpha$ preserves satisfaction of $\varphi \setminus K_i$ (which does not contain $x_i$) and satisfies $K_i$ via $C \setminus \{\ol{x_i}\}$, yielding a model of $\varphi$ with two true inputs.
+
+By~\eqref{eq:star}, $K_i \ne \emptyset$ for all $i \in S$; also $\{\ol{x_i}\} \notin \varphi$ since $M_i \ne \emptyset$. Hence every clause in $K_i$ has the form $\{\ol{x_i},\ell\}$ with either $\ell = \ol{x_j}$ ($j \ne i$) or $\ell$ an auxiliary literal.
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item \emph{Some $|K_i| \ge 3$.} The formula $\varphi \setminus K_i$ does not contain $x_i$, and for assignments with $x_i = 0$ it is satisfied iff $\varphi$ is. Thus $\varphi \setminus K_i$ encodes $\amo$ on $S \setminus \{i\}$, giving $c(k-1) \le |\varphi| - 3 = c(k) - 3$, which is~(A).
+
+\item \emph{Some $|K_i| = 1$, say $K_i = \{\{\ol{x_i},\ell\}\}$.} If $\ell = \ol{x_j}$ ($j \ne i$), take $l \in S \setminus \{i,j\}$ and $\alpha \in M_l$; then $\ell$ is true under $\alpha$, contradicting~\eqref{eq:star}. Thus $\ell = a$ is an auxiliary literal, and by~\eqref{eq:star}, $a$ is false under every $\alpha \in M_l$ ($l \ne i$). Since $i \in I(a)$, we get $I(a) = \{i\} \ne S$. Applying Lemma~\ref{lem:red} and Lemma~\ref{lem:neg}, $D \supseteq K_i \cup N_a$ is a disjoint union with $|K_i|=1$ and $|N_a| \ge 2$, so $c(k-1) \le c(k) - 3$, giving~(A).
+
+\item \emph{Every $|K_i| = 2$ and some clause $C = \{\ol{x_i},\ol{x_j}\} \in \varphi$ ($i \ne j$).} Write $K_i = \{C, \{\ol{x_i},\ell\}\}$. If $\ell = \ol{x_t}$ ($t \notin \{i,j\}$), choose $l \in S \setminus \{i,j,t\}$ (using $k \ge 4$) and $\alpha \in M_l$; then both $\ol{x_j}$ and $\ol{x_t}$ are true under $\alpha$, contradicting~\eqref{eq:star}. Hence $\ell = a$ is auxiliary. For every $l \in S \setminus \{i,j\}$ and $\alpha \in M_l$, $\ol{x_j}$ is true, so by~\eqref{eq:star} $a$ is false; thus $i \in I(a) \subseteq \{i,j\} \ne S$. Apply Lemma~\ref{lem:red}, noting $N_a \cap K_t = \emptyset$ for $t \in I(a)$ and $|N_a| \ge 2$ (Lemma~\ref{lem:neg}):
+\begin{itemize}[leftmargin=1.5em]
+\item if $I(a) = \{i\}$, then $|D| \ge |K_i| + |N_a| \ge 4$, so $c(k-1) \le c(k) - 4$, giving~(A);
+\item if $I(a) = \{i,j\}$, then $K_i \cap K_j = \{C\}$, so $|K_i \cup K_j| = 3$ and $|D| \ge 5$, giving $c(k-2) \le c(k) - 5$, which is~(B).
+\end{itemize}
+
+\item \emph{Otherwise,} every $|K_i| = 2$ and no clause contains two input literals, so $\varphi$ is regular~(R).\qedhere
+\end{enumerate}
+\end{proof}
+
+\section{The key lemma and induction}
+
+\begin{lemma}[Key lemma: minimum forcing set has size at most $\sqrt{k}$]\label{lem:key}
+Let $\varphi$ be a regular 2-CNF encoding of $\amo$ on $S$ with $k = |S| \ge 1$, and set
+\[
+w := \min\bigl\{|I(a)| : a \text{ is an auxiliary literal with } I(a) \ne \emptyset\bigr\}.
+\]
+Then $w^2 \le k$.
+\end{lemma}
 
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,
@@ -53,29 +193,101 @@ The single structural tool is that the satisfying assignments of any 2-CNF formu
   \draw[thick,rounded corners=6pt] (0.72,1.36) rectangle (5.78,1.88);
   \node[anchor=east,font=\small] at (0.55,1.62) {$I(a)$: the $w$ inputs forcing $a$};
   \node[anchor=west,font=\small,align=left] at (6.0,0.86)
-    {columns $I(\ell_{j,2})$, $j \in I(a)$:\\ pairwise disjoint, $\ge w$ inputs each\\[3pt] $\Longrightarrow\; w^2 \le n$};
+    {columns $I(q_j)$, $j \in I(a)$:\\ pairwise disjoint, $\ge w$ inputs each\\[3pt] $\Longrightarrow\; w^2 \le k$};
 \end{tikzpicture}
 \end{center}
 
-\begin{enumerate}[leftmargin=*,itemsep=6pt]
-\item \textbf{Deleting what forces $a$ gains two clauses.} Let $\varphi$ be a minimum-size encoding in regular form, and let $a \in \mathrm{lit}(\vec{y})$ satisfy \mbox{$\emptyset \ne I(a) \ne [n]$}. Delete every clause containing $\ol{a}$ or some $\ol{x_i}$ with $i \in I(a)$, and erase the literal $a$ from all remaining clauses. The resulting 2-CNF encodes $\amo$ on $[n] \setminus I(a)$: every remaining $x_j$ has a satisfying assignment of $\varphi \land x_j$ with $a$ false, and any satisfying assignment of the reduced formula extends to one of $\varphi$ by setting $a$ and all $x_i$ ($i \in I(a)$) to false. Besides $\bigcup_{i \in I(a)} Q_{\varphi,i}$ (which has $2|I(a)|$ clauses), at least two further clauses contain $\ol{a}$ (otherwise $a$ can be eliminated by deletion or substitution to yield a smaller encoding):
-\[
-c(n) \ge c\bigl(n - |I(a)|\bigr) + 2\,|I(a)| + 2.
-\]
+\begin{proof}
+The minimum is over a non-empty set because $i \in I(p_i)$ for every $i \in S$. Let $\psi := \varphi \setminus \bigcup_{i \in S} K_i$ be the set of clauses without input literals. Because $\varphi$ is regular, for any assignment $\alpha$:
+\begin{itemize}[leftmargin=1.5em]
+\item if $\alpha|_S = e_j$, then $\alpha \models \varphi \iff \alpha \models \psi, p_j, q_j$;
+\item if $\alpha|_S = e_j + e_l$ ($j \ne l$), then $\alpha \models \varphi \iff \alpha \models \psi, p_j, q_j, p_l, q_l$.
+\end{itemize}
+Satisfaction of $\psi$ and of auxiliary literals depends only on $V \setminus S$. Call an assignment a \emph{model of} a list of auxiliary literals if it satisfies $\psi$ and every literal in the list. Thus $I(b) = \{j \in S : \text{every model of } p_j, q_j \text{ makes } b \text{ true}\}$.
 
-\item \textbf{The least-forced literal has $w := |I(a)| \le \sqrt{n}$.} Pick $a \in \mathrm{lit}(\vec{y})$ minimizing $w := |I(a)| \ge 1$. For each $j \in I(a)$, at least one literal in $L_{\varphi,j}$, say $\ell_{j,1}$, satisfies $\psi \land \ell_{j,1} \models a$: otherwise, taking the coordinatewise majority of satisfying assignments of $\psi \land \ell_{j,1} \land \ol{a}$, of $\psi \land \ell_{j,2} \land \ol{a}$, and of $\psi \land \ell_{j,1} \land \ell_{j,2}$ produces a model of $\psi \land \ell_{j,1} \land \ell_{j,2} \land \ol{a}$, contradicting $\varphi \land x_j \models a$. Hence $\emptyset \ne I(\ell_{j,1}) \subseteq I(a)$, so $I(\ell_{j,1}) = I(a)$ by minimality of $w$. Next, for any distinct $j, k \in I(a)$, the formula $\psi \land \ell_{j,2} \land \ell_{k,2}$ is unsatisfiable: the majority of a model of it together with models of $\varphi \land x_j$ and $\varphi \land x_k$ (both of which satisfy $\ell_{j,1}$ and $\ell_{k,1}$) satisfies $\psi$, $L_{\varphi,j}$, and $L_{\varphi,k}$, allowing $x_j = x_k = 1$ in $\varphi$. Consequently the sets $I(\ell_{j,2})$ for $j \in I(a)$ are pairwise disjoint, and each has size at least $w$ by minimality, yielding \mbox{$w^2 \le n$}.
+Fix an auxiliary literal $a$ with $|I(a)| = w$ and write $I := I(a)$.
 
-\item \textbf{Induction.} If $n \ge 4$ and a minimum encoding $\varphi$ is not in regular form, then $c(n) \ge c(n-1) + 3$ or $c(n) \ge c(n-2) + 5$ by routine reductions (setting an input appearing in $\ge 3$ clauses to false, or applying step~1 to an auxiliary literal with $|I(a)| \le 2$; cf.~\cite{KSV19}). Otherwise step~1 and step~2 give $c(n) \ge c(n-w) + 2w + 2$ with $1 \le w \le \sqrt{n}$. Writing $g(n) := c(n) - 2n$, since $(4-\varepsilon)(\sqrt{n} - \sqrt{n-w}) \le 2$ for all $1 \le w \le \sqrt{n}$ once $n \ge \max(18, \lceil 4/\varepsilon^2 \rceil)$, induction gives $c(n) \ge 2n + (4-\varepsilon)\sqrt{n} - C_\varepsilon$.\qedhere
-\end{enumerate}
+\emph{Claim A.} For each $j \in I$, at least one of the two literals $p_j, q_j$---rename it $p_j$, and the other $q_j$---satisfies: every model of $p_j$ makes $a$ true.
+
+Indeed, otherwise there exist a model $\beta_1$ of $p_j$ and a model $\beta_2$ of $q_j$, both making $a$ false. Pick a model $\beta_3$ of $p_j, q_j$ (since $M_j \ne \emptyset$), and set $\mu := \maj(\beta_1,\beta_2,\beta_3)$. By Lemma~\ref{lem:maj}, $\mu \models \psi$; moreover $p_j$ is true under $\beta_1,\beta_3$, $q_j$ is true under $\beta_2,\beta_3$, and $a$ is false under $\beta_1,\beta_2$. Hence $\mu$ is a model of $p_j, q_j$ making $a$ false, contradicting $j \in I(a)$.
+
+\emph{Consequence.} $I(p_j) = I$ for every $j \in I$. Indeed, $j \in I(p_j)$; and if $l \in I(p_j)$, then every model of $p_l, q_l$ is a model of $p_j$ and therefore makes $a$ true by Claim~A, so $l \in I(a)$. Thus $\emptyset \ne I(p_j) \subseteq I$, whence $|I(p_j)| \ge w = |I|$ by minimality of~$w$, forcing $I(p_j) = I$.
+
+\emph{Claim B.} For any distinct $j,l \in I$, there is no model of $q_j, q_l$.
+
+Suppose $\beta_1$ is a model of $q_j, q_l$. Pick a model $\beta_2$ of $p_j, q_j$ and a model $\beta_3$ of $p_l, q_l$. Since $l \in I = I(p_j)$, $\beta_3$ makes $p_j$ true; since $j \in I = I(p_l)$, $\beta_2$ makes $p_l$ true. Let $\mu := \maj(\beta_1,\beta_2,\beta_3)$. By Lemma~\ref{lem:maj}, $\mu \models \psi$; furthermore $p_j$ is true under $\beta_2,\beta_3$, $q_j$ under $\beta_1,\beta_2$, $p_l$ under $\beta_2,\beta_3$, and $q_l$ under $\beta_1,\beta_3$. Changing $\mu$ on~$S$ to $e_j + e_l$ gives a satisfying assignment of $\varphi$ with two true inputs, a contradiction.
+
+\emph{Claim C.} The sets $I(q_j)$ ($j \in I$) are pairwise disjoint, and each satisfies $|I(q_j)| \ge w$.
+
+If $t \in I(q_j) \cap I(q_l)$ for $j \ne l$, then any model of $p_t, q_t$ is a model of $q_j, q_l$, contradicting Claim~B. And $j \in I(q_j)$, so $I(q_j) \ne \emptyset$ and hence $|I(q_j)| \ge w$ by minimality of~$w$.
+
+Summing over $j \in I$ yields $k = |S| \ge \sum_{j \in I} |I(q_j)| \ge w \cdot w = w^2$.
 \end{proof}
 
-Chen's product encoding is the tight case: $a = r_i$, $I(a)$ is row $i$, and the sets $I(\ell_{j,2})$ are the columns. Using the potential $4\sqrt{n} - \ln n$ in step~3 gives the sharper bound $c(n) \ge 2n + 4\sqrt{n} - \ln n - O(1)$. Combined with Theorem~1 of~\cite{KPS26}, optimal propagation-complete encodings of $\amo$ are strictly smaller than any 2-CNF encoding for large $n$.
+\begin{proposition}[Recurrence]\label{prop:rec}
+For every integer $k \ge 4$, at least one of the following holds:
+\begin{enumerate}[label=\textup{(\Alph*)},leftmargin=*]
+\item $c(k) \ge c(k-1) + 3$;
+\item $c(k) \ge c(k-2) + 5$;
+\item there is an integer $w \ge 1$ with $w^2 \le k$ and $c(k) \ge c(k-w) + 2w + 2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $\varphi$ be a minimum-size 2-CNF encoding of $\amo$ on a set $S$ of $k$ inputs. By Lemma~\ref{lem:reg}, either (A) or (B) holds, or $\varphi$ is regular. In the regular case, pick an auxiliary literal $a$ attaining the minimum $w := |I(a)| \ge 1$ in Lemma~\ref{lem:key}; then $w^2 \le k$, so $w < k$ (as $k \ge 4$) and $I(a) \ne S$. Apply Lemma~\ref{lem:red}: the deleted set $D$ contains $\bigcup_{t \in I(a)} K_t$ and $N_a$. Because $\varphi$ is regular, the sets $K_t$ are pairwise disjoint of size~$2$; by Lemma~\ref{lem:red}, $N_a$ is disjoint from each $K_t$; and by Lemma~\ref{lem:neg}, $|N_a| \ge 2$. Therefore $|D| \ge 2w + 2$ and $c(k-w) \le c(k) - 2w - 2$, giving~(C).
+\end{proof}
+
+\begin{lemma}[Potential step]\label{lem:pot}
+Let $\varepsilon \in (0,1]$, put $P(t) := (4-\varepsilon)\sqrt{t}$, and let $k \ge \max(18, 4/\varepsilon^2)$ be an integer. Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item $P(k) - P(k-1) \le 1$;
+\item $P(k) - P(k-2) \le 1$;
+\item $P(k) - P(k-w) \le 2$ for every integer $w \ge 1$ with $w^2 \le k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For any $1 \le j \le k$, rationalizing gives $P(k) - P(k-j) = (4-\varepsilon)j / (\sqrt{k} + \sqrt{k-j})$.
+
+For~(a) and~(b), when $j \in \{1,2\}$ and $k \ge 18$, we have $\sqrt{k} + \sqrt{k-j} \ge \sqrt{18} + \sqrt{16} > 8 \ge 4j > (4-\varepsilon)j$, so $P(k) - P(k-j) \le 1$.
+
+For~(c), $w / (\sqrt{k} + \sqrt{k-w})$ increases with $w$, and $w \le \sqrt{k}$. Thus it suffices to verify $(4-\varepsilon)\sqrt{k} \le 2\sqrt{k} + 2\sqrt{k - \sqrt{k}}$, which rearranges to $(2-\varepsilon)^2 k \le 4(k - \sqrt{k})$, i.e., $4\sqrt{k} \le (4\varepsilon - \varepsilon^2)k$, or $\sqrt{k} \ge 4 / (4\varepsilon - \varepsilon^2)$. Since $\varepsilon \le 1$, we have $4\varepsilon - \varepsilon^2 \ge 2\varepsilon$, so $4/(4\varepsilon - \varepsilon^2) \le 2/\varepsilon \le \sqrt{k}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We prove $c(n) \ge 2n + P(n) - C_\varepsilon$ for all $n \ge 0$ by strong induction on~$n$, where $P(t) = (4-\varepsilon)\sqrt{t}$, $K_\varepsilon = \max(18,\lceil 4/\varepsilon^2 \rceil)$, and $C_\varepsilon = 2K_\varepsilon + 4\sqrt{K_\varepsilon}$.
+
+For $n < K_\varepsilon$, the right-hand side is at most $2K_\varepsilon + 4\sqrt{K_\varepsilon} - C_\varepsilon = 0 \le c(n)$. Now let $n \ge K_\varepsilon$; then $n \ge 18 \ge 4$, so Proposition~\ref{prop:rec} and Lemma~\ref{lem:pot} apply, and $n-1, n-2, n-w \in [0,n)$:
+\begin{itemize}[leftmargin=1.5em]
+\item in case~(A): $c(n) \ge c(n-1) + 3 \ge 2(n-1) + P(n-1) - C_\varepsilon + 3 = 2n + P(n-1) + 1 - C_\varepsilon \ge 2n + P(n) - C_\varepsilon$;
+\item in case~(B): $c(n) \ge c(n-2) + 5 \ge 2(n-2) + P(n-2) - C_\varepsilon + 5 = 2n + P(n-2) + 1 - C_\varepsilon \ge 2n + P(n) - C_\varepsilon$;
+\item in case~(C): $c(n) \ge c(n-w) + 2w + 2 \ge 2(n-w) + P(n-w) - C_\varepsilon + 2w + 2 = 2n + P(n-w) + 2 - C_\varepsilon \ge 2n + P(n) - C_\varepsilon$.
+\end{itemize}
+For the asymptotic statement, given any $\varepsilon > 0$, set $\varepsilon' := \min(\varepsilon,1)/2$. Then for all $n \ge \lceil (C_{\varepsilon'}/(\varepsilon - \varepsilon'))^2 \rceil$, we have $c(n) \ge 2n + (4-\varepsilon')\sqrt{n} - C_{\varepsilon'} \ge 2n + (4-\varepsilon)\sqrt{n}$.
+\end{proof}
+
+\begin{remark}[Sharper error term]\label{rem:sharp}
+The same induction with the potential $\widetilde{P}(t) := 4\sqrt{t} - \ln t$ yields $c(n) \ge 2n + 4\sqrt{n} - \ln n - 51$ for all $n \ge 1$. For $k \ge 18$, steps~(a) and~(b) hold as in Lemma~\ref{lem:pot} because the logarithm only helps. For step~(c) with $1 \le w \le \sqrt{k}$, write $w = u\sqrt{k}$ ($0 < u \le 1$) and $t := w/k \le 1/\sqrt{18} < 1/4$. Using $\sqrt{1-t} \ge 1 - t/2 - t^2/2$ and $\ln(k/(k-w)) = -\ln(1-t) \ge t$, we get
+\[
+\widetilde{P}(k) - \widetilde{P}(k-w) = \frac{4u}{1 + \sqrt{1-t}} - \ln\frac{k}{k-w} \le \frac{4u}{2 - t/2 - t^2/2} - t \le 2,
+\]
+since $(2+t)(2 - t/2 - t^2/2) = 4 + t - \frac{3}{2}t^2 - \frac{1}{2}t^3 \ge 4 \ge 4u$ for $0 \le t \le 1/2$. For $1 \le k < 18$, $2k + 4\sqrt{k} - \ln k \le 34 + 4\sqrt{17} < 51$, completing the base case.
+\end{remark}
+
+\begin{remark}[Tightness and role of 2-CNF]
+Chen's product encoding~\cite{Chen10} is the tight case of Lemma~\ref{lem:key}: taking $a = r_i$, $I(a)$ is row~$i$ and the sets $I(q_j)$ are the columns. The 2-CNF assumption enters only via Lemma~\ref{lem:maj} (used in Lemma~\ref{lem:pos} and Claims~A and~B of Lemma~\ref{lem:key}); as shown in~\cite{KPS26}, allowing clauses of width~$3$ drops the coefficient of $\sqrt{n}$ from~$4$ to $2\sqrt{2}$.
+\end{remark}
 
 \nocite{LeanRepo}
 \section*{Verification and Acknowledgments}
-AI tools alongside formal and computational checks were used in working out and verifying the results in this note.
+AI tools alongside formal and computational checks were used in working out and verifying the results in this note. A complete Lean~4 formalization of Theorem~\ref{thm:main} (verified without \texttt{sorry} or non-standard axioms) is available at~\cite{LeanRepo}.
 
 \begin{thebibliography}{9}
+
+\bibitem{Chen10}
+J.-C.~Chen,
+\emph{A New SAT Encoding of the At-Most-One Constraint},
+in Proc.\ 9th International Workshop on Constraint Modelling and Reformulation (ModRef 2010), 2010.
 
 \bibitem{KPS26}
 A.~Krapivin, B.~Przybocki, and B.~Subercaseaux,
@@ -88,7 +300,8 @@ P.~Ku\v{c}era, P.~Savick\'y, and V.~Vorel,
 Theoretical Computer Science 762 (2019), 51--73 (\texttt{doi:10.1016/j.tcs.2018.09.003}).
 
 \bibitem{LeanRepo}
-Companion Lean 4 formalization,
+L.~V.~H.~Le,
+\emph{Lean 4 formalization of the $2n + 4\sqrt{n} - o(\sqrt{n})$ 2-CNF lower bound for $\amo$},\\
 \url{https://github.com/linh-math-proofs/krapivin-2cnf-at-most-one}.
 
 \end{thebibliography}
