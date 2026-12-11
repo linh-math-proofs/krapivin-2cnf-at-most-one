@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work or its formalization, please cite it as below."
+title: "Every 2-CNF Encoding of AtMostOne Has at Least 2n + 4 sqrt(n) - o(sqrt(n)) Clauses (Krapivin-Przybocki-Subercaseaux 2026)"
+type: software
+authors:
+  - given-names: "Linh V. H."
+    family-names: "Le"
+    orcid: "https://orcid.org/0009-0009-4743-5806"
+abstract: "Complete, sorry-free Lean 4 / Mathlib formalization proving the Section 6 conjecture of Krapivin, Przybocki, and Subercaseaux (\"Near-Optimal Encodings of Cardinality Constraints\", SAT 2026, arXiv:2603.28954), settling the 2-CNF vs. CNF separation question of Kucera, Savicky, and Vorel (2019): every 2-CNF encoding of AtMostOne on n inputs requires at least 2n + 4*sqrt(n) - o(sqrt(n)) clauses."
+license: "Apache-2.0"
+repository-code: "https://github.com/linh-math-proofs/krapivin-2cnf-at-most-one"
+date-released: "2026-12-11"
+keywords:
+  - "mathematics"
+  - "Lean 4"
+  - "Mathlib"
+  - "formal verification"
+references:
+  - type: article
+    title: "Near-Optimal Encodings of Cardinality Constraints"
+    identifiers:
+      - type: other
+        value: "arXiv:2603.28954"
+        description: "arXiv identifier of the source problem"
+    url: "https://arxiv.org/abs/2603.28954"
