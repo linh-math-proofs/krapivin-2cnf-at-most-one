@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this work or its formalization, please cite it as below."
 title: "Every 2-CNF Encoding of AtMostOne Has at Least 2n + 4 sqrt(n) - o(sqrt(n)) Clauses (Krapivin-Przybocki-Subercaseaux 2026)"
+version: "1.0.0"
 type: software
 authors:
   - given-names: "Linh V. H."
@@ -18,6 +19,14 @@ keywords:
 references:
   - type: article
     title: "Near-Optimal Encodings of Cardinality Constraints"
+    authors:
+      - given-names: "Andrew"
+        family-names: "Krapivin"
+      - given-names: "Benjamin"
+        family-names: "Przybocki"
+      - given-names: "Bernardo"
+        family-names: "Subercaseaux"
+    year: 2026
     identifiers:
       - type: other
         value: "arXiv:2603.28954"
