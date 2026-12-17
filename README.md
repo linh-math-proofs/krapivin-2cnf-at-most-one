@@ -8,8 +8,11 @@
 **Source Problem:** [arXiv:2603.28954](https://arxiv.org/abs/2603.28954)  
 **Read:** [Overview](SKETCH.pdf) · [Research Note](NOTE.pdf) · [Review Guide](REVIEW_GUIDE.md) · [Palomar Registry](https://palomar-registry.org/entry?id=PALOMAR-2026-12-05-000094&version=1)
 
-> [!TIP]
-> **Start here for the quick idea:** Read the 1-page visual [**Overview**](SKETCH.pdf) first, then the full proof in [**Research Note**](NOTE.pdf).
+## Quick Idea (Overview)
+
+[![Research Overview](OVERVIEW.png)](SKETCH.pdf)
+
+**Download:** [Overview PDF](https://github.com/linh-math-proofs/krapivin-2cnf-at-most-one/raw/main/SKETCH.pdf) · [Research Note PDF](https://github.com/linh-math-proofs/krapivin-2cnf-at-most-one/raw/main/NOTE.pdf) · [Preview PDFs on Zenodo](https://doi.org/10.5281/zenodo.24845262)
 
 Krapivin, Przybocki, and Subercaseaux (2026) conjectured that every $2$-CNF encoding of $\amo(x_1,\dots,x_n)$, with any number of auxiliary variables, has at least $2n+4\sqrt n-o(\sqrt n)$ clauses, so that Chen's product encoding is essentially optimal among $2$-CNF encodings. We confirm this by proving that every $2$-CNF encoding of $\amo(x_1,\dots,x_n)$ ($n\ge 1$) has at least $2n+4\sqrt n-\ln n-51$ clauses. The proof deletes, in one induction step, all inputs that force the auxiliary literal forced by the fewest inputs, and uses closure of the models of a $2$-CNF under coordinatewise majority to show that this number of inputs is at most $\sqrt n$. In addition to the self-contained proof below, the combinatorial recursion and the asymptotic bound $2n+4\sqrt n-o(\sqrt n)$ are machine-checked in Lean 4 using only standard axioms.
 
@@ -60,7 +63,7 @@ python3 scripts/verify_amo.py
 
 | path | what |
 |---|---|
-| [`SKETCH.pdf`](SKETCH.pdf) | Short standalone Overview of the result, obstruction, and proof mechanism |
+| [`SKETCH.pdf`](SKETCH.pdf) / [`SKETCH.tex`](SKETCH.tex) | Short standalone Overview of the result, obstruction, and proof mechanism |
 | [`NOTE.pdf`](NOTE.pdf) / [`NOTE.tex`](NOTE.tex) | Complete self-contained Research Note (PDF and LaTeX source) |
 | [`Challenge.lean`](Challenge.lean) | **Trusted specification** (standalone problem definitions, sanity anchors, and target theorem) |
 | [`Defs.lean`](Defs.lean) | Shared definitions imported by proof modules (matching the definitions in `Challenge.lean`) |

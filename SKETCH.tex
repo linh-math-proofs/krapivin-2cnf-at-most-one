@@ -1,0 +1,48 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,mathtools,microtype}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={2-CNF encodings of AtMostOne need 2n + 4 sqrt(n) - o(sqrt(n)) clauses}, pdfauthor={Linh V. H. Le}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\newcommand{\amo}{\mathsf{AtMostOne}}
+\newcommand{\ol}[1]{\overline{#1}}
+
+\begin{document}
+
+{\large\textbf{Every 2-CNF encoding of $\amo$ has at least $2n + 4\sqrt{n} - o(\sqrt{n})$ clauses}}\\[2pt]
+Linh V. H. Le
+
+Let $\varphi(\vec{x},\vec{y})$ be a 2-CNF encoding (width $\le 2$) of $\amo(x_1,\dots,x_n)$ of minimum size $c(n)$; inputs occur only negatively in it (Ku\v{c}era et al.). For $a \in \mathrm{lit}(\vec{y})$ let $I(a)$ be the set of $i \in [n]$ with $\varphi \land x_i \models a$, the inputs that \emph{force} $a$. In regular form, $L_{\varphi,i} = \{\ell_{i,1},\ell_{i,2}\}$ and $\psi = \varphi \setminus \bigcup_i Q_{\varphi,i}$ as in Appendix~B of your full version. One tool: models of a 2-CNF are closed under coordinatewise majority.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  col/.style={draw=black!55,rounded corners=5pt,fill=black!5},
+  dot/.style={circle,fill=black!45,inner sep=1.3pt},
+  top/.style={circle,fill=black,inner sep=1.6pt}]
+  \foreach \j in {1,2,3,4} {
+    \draw[col] (1.3*\j-0.36,-0.22) rectangle (1.3*\j+0.36,1.95);
+    \foreach \y in {0.1,0.6,1.1} { \node[dot] at (1.3*\j,\y) {}; }
+    \node[top] at (1.3*\j,1.62) {};
+  }
+  \draw[thick,rounded corners=6pt] (0.72,1.36) rectangle (5.78,1.88);
+  \node[anchor=east,font=\small] at (0.55,1.62) {$I(a)$: the $w$ inputs forcing $a$};
+  \node[anchor=west,font=\small,align=left] at (6.0,0.86)
+    {columns $I(\ell_{j,2})$, $j \in I(a)$:\\ pairwise disjoint, $\ge w$ inputs each\\[3pt] $\Longrightarrow\; w^2 \le n$};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}[leftmargin=*,itemsep=7pt]
+\item \textbf{Deleting what forces $a$ gains two clauses.} In regular form, let \mbox{$\emptyset \ne I(a) \ne [n]$}. Delete the clauses containing $\ol{a}$ or some $\ol{x_i}$, $i \in I(a)$, and erase $a$ from the rest. The result encodes $\amo$ on the other inputs: each remaining $x_j$ has a model of $\varphi \land x_j$ with $a$ false, and a model of the new formula becomes one of $\varphi$ once $a$ and the deleted inputs are set to false. Besides $\bigcup_{i \in I(a)} Q_{\varphi,i}$, at least two further clauses contain $\ol{a}$ (else resolve $a$ away): \mbox{$c(n) \ge c(n - |I(a)|) + 2\,|I(a)| + 2$}.
+\item \textbf{The least-forced literal has $w := |I(a)| \le \sqrt{n}$.} Take $a$ with $w \ge 1$ minimum. For $j \in I(a)$, one literal, say $\ell_{j,1}$, has $\psi \land \ell_{j,1} \models a$: else the majority of models of $\psi \land \ell_{j,1} \land \ol{a}$, of $\psi \land \ell_{j,2} \land \ol{a}$ and of $\psi \land \ell_{j,1} \land \ell_{j,2}$ satisfies $\psi \land \ell_{j,1} \land \ell_{j,2} \land \ol{a}$, so $\varphi \land x_j \not\models a$. Thus $I(\ell_{j,1}) \subseteq I(a)$, with equality by minimality. For $j \ne k$ in $I(a)$, $\psi \land \ell_{j,2} \land \ell_{k,2}$ is unsatisfiable: the majority of a model of it with models of $\varphi \land x_j$ and $\varphi \land x_k$ (both satisfy $\ell_{j,1}$ and $\ell_{k,1}$) satisfies $\psi$, $L_{\varphi,j}$ and $L_{\varphi,k}$, so $x_j$ and $x_k$ could both be true. Hence the $I(\ell_{j,2})$, $j \in I(a)$, are pairwise disjoint sets of size $\ge w$: \mbox{$w^2 \le n$}.
+\item \textbf{Induction.} If $n \ge 4$ and $\varphi$ is not in regular form, then $c(n) \ge c(n-1) + 3$ or $c(n) \ge c(n-2) + 5$ by routine cases (delete an input in $\ge 3$ clauses, or delete as in step~1 with $|I(a)| \le 2$; cf.\ the structure theorem of Ku\v{c}era--Savick\'y--Vorel). Otherwise $c(n) \ge c(n-w) + 2w + 2$ with $1 \le w \le \sqrt{n}$. As $(4-\varepsilon)\bigl(\sqrt{n} - \sqrt{n-w}\bigr) \le 2$ for large $n$, induction gives $c(n) \ge 2n + (4-\varepsilon)\sqrt{n} - C_\varepsilon$ for every $\varepsilon > 0$.
+\end{enumerate}
+
+Chen's grid is the tight case: $a = r_i$, $I(a)$ is row $i$, and the sets $I(\ell_{j,2})$ are the columns. The potential $4\sqrt{n} - \ln n$ gives $c(n) \ge 2n + 4\sqrt{n} - \ln n - O(1)$. With your Theorem~1, optimal propagation-complete encodings of $\amo$ are not 2-CNF for large $n$. Palomar Registry: \href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-05-000094&version=1}{\texttt{PALOMAR-2026-12-05-000094}}.
+
+\end{document}
