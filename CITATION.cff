@@ -1,31 +1,31 @@
 cff-version: 1.2.0
 message: "If you use this work or its formalization, please cite it as below."
-title: "Every 2-CNF Encoding of AtMostOne Has at Least 2n + 4 sqrt(n) - o(sqrt(n)) Clauses (Krapivin-Przybocki-Subercaseaux 2026)"
+title: "A 2n+4n- n-51 lower bound for 2-CNF encodings of"
 version: "1.0.0"
 type: software
 authors:
   - given-names: "Linh V. H."
     family-names: "Le"
     orcid: "https://orcid.org/0009-0009-4743-5806"
-abstract: "Complete, sorry-free Lean 4 / Mathlib formalization proving the Section 6 conjecture of Krapivin, Przybocki, and Subercaseaux (\"Near-Optimal Encodings of Cardinality Constraints\", SAT 2026, arXiv:2603.28954), settling the 2-CNF vs. CNF separation question of Kucera, Savicky, and Vorel (2019): every 2-CNF encoding of AtMostOne on n inputs requires at least 2n + 4*sqrt(n) - o(sqrt(n)) clauses."
+abstract: "Krapivin, Przybocki, and Subercaseaux (2026) conjectured that every 2-CNF encoding of (x_1,,x_n), with any number of auxiliary variables, has at least 2n+4 n-o( n) clauses, so that Chen's product encoding is essentially optimal among 2-CNF encodings. We confirm this by proving that every 2-CNF encoding of (x_1,,x_n) (n≥ 1) has at least 2n+4 n- n-51 clauses. The proof deletes, in one induction step, all inputs that force the auxiliary literal forced by the fewest inputs, and uses closure of the models of a 2-CNF under coordinatewise majority to show that this number of inputs is at most n. In addition to the self-contained proof below, the combinatorial recursion and the asymptotic bound 2n+4 n-o( n) are machine-checked in Lean 4 using only standard axioms."
 license: "Apache-2.0"
 repository-code: "https://github.com/linh-math-proofs/krapivin-2cnf-at-most-one"
-date-released: "2026-12-11"
+date-released: "2026-12-17"
+doi: "10.5281/zenodo.24845262"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24845262"
+    description: "Zenodo Concept DOI (always resolves to the latest version)"
+  - type: url
+    value: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-05-000094&version=1"
+    description: "Palomar Registry of Lean-verified mathematics (PALOMAR-2026-12-05-000094)"
 keywords:
   - "mathematics"
-  - "Lean 4"
-  - "Mathlib"
-  - "formal verification"
 references:
   - type: article
-    title: "Near-Optimal Encodings of Cardinality Constraints"
+    title: "Source problem arXiv:2603.28954"
     authors:
-      - given-names: "Andrew"
-        family-names: "Krapivin"
-      - given-names: "Benjamin"
-        family-names: "Przybocki"
-      - given-names: "Bernardo"
-        family-names: "Subercaseaux"
+      - name: "Authors of arXiv:2603.28954"
     year: 2026
     identifiers:
       - type: other

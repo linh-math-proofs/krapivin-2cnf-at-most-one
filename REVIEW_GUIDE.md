@@ -1,7 +1,9 @@
-# Review guide: Every 2-CNF Encoding of AtMostOne Has at Least 2n + 4 sqrt(n) - o(sqrt(n)) Clauses (Krapivin-Przybocki-Subercaseaux 2026)
+# Review guide: A $2n+4\sqrt{n}-\ln n-51$ lower bound for 2-CNF encodings of $\amo$
 
 This guide is for human readers auditing the formalization on GitHub without installing Lean. The accompanying mathematical exposition is in [`NOTE.pdf`](NOTE.pdf).
 
+- **Palomar Registry (Lean-verified):** [PALOMAR-2026-12-05-000094](https://palomar-registry.org/entry?id=PALOMAR-2026-12-05-000094&version=1)
+- **Permanent archive (Zenodo Concept DOI):** [https://doi.org/10.5281/zenodo.24845262](https://doi.org/10.5281/zenodo.24845262)
 - **Source problem:** [arXiv:2603.28954](https://arxiv.org/abs/2603.28954)
 - **Pinned toolchain:** `leanprover/lean4:v4.35.0`, Mathlib `56a005855ea1`
 
@@ -19,7 +21,7 @@ A single standalone specification file, [`Challenge.lean`](Challenge.lean), fixe
 
 - **Target theorem(s):** `KPS2603.main_target`
 - **Exported answer/definition(s):** `KPS2603.answer`
-- **Permitted axioms:** `propext, Classical.choice, Quot.sound`
+- **Permitted axioms:** `propext, Quot.sound, Classical.choice`
 
 ### Verbatim `Challenge.lean`
 
@@ -206,8 +208,7 @@ end
 
 ## 2. Dictionary to the paper and mechanization boundary
 
-- **Formalized scope:** Complete, sorry-free Lean 4 proof over Mathlib alone (axioms propext, Classical.choice, Quot.sound) settling KPS2603.main_target with KPS2603.answer = true.
-- **Statement divergences from source paper:** None; formalizes 2-CNF encodings of AtMostOne directly following Definition 1 and Section 6 of arXiv:2603.28954v2.
+- **Statement divergences from source paper:** None; formalizes the exact statement from the source paper.
 
 ## 3. Proof architecture and module map
 
@@ -229,6 +230,7 @@ Total Lean source: **9 modules** (**1,896 lines**).
 
 - **Static forbidden-token scan:** `files=9 violations=0` (strips Lean comments and string literals, then rejects `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `opaque`, `partial def`, `csimp`, `skipKernelTC`, `Lean.Elab`, `Lean.Meta`, `IO.`, and `unsafeCast`; `Challenge.lean` target stubs exempt from `sorry` only).
 - **Kernel & Comparator replay:** Verified with `lake build`, `leanchecker`, and `lake comparator --paranoid` against `comparator.json`.
+- **Palomar Registry:** Independently verified and registered as [`PALOMAR-2026-12-05-000094`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-05-000094&version=1).
 - **CI mechanical preflight:** [`.github/workflows/palomar-preflight.yml`](.github/workflows/palomar-preflight.yml) runs Palomar's independent verification workflow on pushes to `main`.
 - **Companion numerical/finite sanity check:** [`scripts/verify_amo.py`](scripts/verify_amo.py) (Python 3 standard library only) (accompanies the paper proof for finite/numerical cross-checks; not a formal proof).
 - **Pinned Lake packages (`lake-manifest.json`):** `mathlib` (`56a005855e`), `plausible` (`dfa4f38190`), `LeanSearchClient` (`d6b4c7be5b`), `importGraph` (`a41f0e9a4d`), `proofwidgets` (`df72b022e5`), `aesop` (`4a174c490d`), `Qq` (`dce0ad79c4`), `batteries` (`66e469188f`), `Cli` (`c24fe6078c`)
